@@ -5,9 +5,9 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-# Update vulnerable Debian OS packages.
+# Update installed Debian OS packages, including security fixes.
 RUN apt-get update \
-    && apt-get install --only-upgrade -y --no-install-recommends zlib1g \
+    && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # 3. Set the application's working directory.
