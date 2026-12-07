@@ -11,8 +11,8 @@ envFrom:
     name: helpdesk-db-secret
 image:
   pullPolicy: IfNotPresent
-  repository: ai-helpdesk-copilot
-  tag: "1.3"
+  repository: ghcr.io/gowthamthalluri/ai-helpdesk-copilot
+  tag: "908139c0c416b8462fcc1563a09ef101adc7fe43"
 livenessProbe:
   failureThreshold: 3
   httpGet:
