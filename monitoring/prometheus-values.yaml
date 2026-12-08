@@ -1,0 +1,51 @@
+
+# Prometheus configuration for AI Helpdesk Copilot
+
+alertmanager:
+  enabled: false
+
+server:
+  replicaCount: 1
+
+  # Keep monitoring data for seven days.
+  retention: "7d"
+
+  # Persistent storage for Prometheus metrics.
+  persistentVolume:
+    enabled: true
+    size: 2Gi
+
+  # Resource allocation for Minikube.
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Collect Kubernetes object and workload metrics.
+kube-state-metrics:
+  enabled: true
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+# Collect node-level system metrics.
+prometheus-node-exporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: 10m
+      memory: 30Mi
+    limits:
+      cpu: 100m
+      memory: 50Mi
+
+# Not needed for our current monitoring setup.
+prometheus-pushgateway:
+  enabled: false

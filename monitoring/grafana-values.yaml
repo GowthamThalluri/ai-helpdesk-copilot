@@ -1,0 +1,61 @@
+startupProbe:
+  httpGet:
+    path: /api/health
+    port: grafana
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 30
+
+readinessProbe:
+  httpGet:
+    path: /api/health
+    port: grafana
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 6
+# Grafana configuration for AI Helpdesk Copilot
+
+replicas: 1
+
+# Admin credentials are supplied through an existing Kubernetes Secret.
+adminUser: admin
+
+admin:
+  existingSecret: grafana-admin
+  userKey: admin-user
+  passwordKey: admin-password
+
+# Connect Grafana to our existing Prometheus installation.
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        access: proxy
+        isDefault: true
+        editable: true
+
+# Persistent storage for dashboards and Grafana configuration.
+persistence:
+  type: pvc
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  size: 1Gi
+
+# Keep Grafana accessible within the Kubernetes cluster.
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+
+# Resource restrictions for our Minikube machine.
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
