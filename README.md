@@ -1,28 +1,48 @@
 # AI Helpdesk Copilot
 
-A web-based IT support application designed to help support teams create, manage, investigate, and resolve support tickets.
+A web-based IT support application for creating, managing, investigating, and resolving support tickets.
 
-This project demonstrates a practical, end-to-end DevOps journey by progressively implementing application development, containerization, automated testing, Continuous Integration, database migrations, security, Kubernetes orchestration, GitOps, and observability. The main portfolio implementation is being completed locally. Real AWS deployment is a later optional extension.
+This project demonstrates an end-to-end DevOps implementation covering application development, PostgreSQL, Docker, automated testing, CI/CD, container security, Kubernetes, Helm, Terraform, Prometheus, and Grafana.
+
+The primary implementation and deployment environment is local Kubernetes using Minikube. GitHub Actions automates application testing, security checks, Docker image building, and publishing to GitHub Container Registry (GHCR).
 
 ## 1. Project Status
 
-**Completed:** Application development, PostgreSQL integration, Docker, Docker Compose, Alembic database migrations, 17 automated tests, GitHub Actions Continuous Integration, dependency/source-code/secret/container security scanning, database readiness checks, database outage and recovery verification, and PostgreSQL backup and restore verification.
+### Completed
 
-**Current implementation environment:** Windows Git Bash, VS Code, Docker Desktop, and the existing local Minikube installation.
+- FastAPI application with a browser-based frontend.
+- PostgreSQL database integration.
+- SQLAlchemy and Alembic database migrations.
+- Docker and Docker Compose.
+- 17 automated application tests.
+- GitHub Actions CI pipeline.
+- Dependency, source-code, secret, and container security scanning.
+- Docker image publishing to GHCR.
+- Kubernetes application deployment using Minikube.
+- Helm chart deployment and verification.
+- PostgreSQL StatefulSet and persistent storage.
+- Kubernetes health and readiness probes.
+- Horizontal Pod Autoscaler configuration.
+- Terraform infrastructure management.
+- Consul remote backend for Terraform state.
+- Terraform management of the existing Helm release.
+- Prometheus installation and Kubernetes metrics collection.
+- Grafana installation and Prometheus datasource configuration.
+- PostgreSQL backup and restore exercises.
+- Database outage and recovery verification.
 
-**Current activity:** Preparing to deploy the existing FastAPI and PostgreSQL application to local Kubernetes using Minikube.
+### Remaining work
 
-**Next technical phase:** Kubernetes deployment with Minikube, followed by Helm, local Infrastructure as Code practice, Ansible, GitOps with Argo CD, and monitoring with Prometheus and Grafana.
+- Complete the Grafana monitoring dashboard.
+- Complete application-level monitoring instrumentation.
+- Finalize troubleshooting and operations documentation.
+- Perform final project verification and prepare portfolio screenshots.
 
-**Continuous Integration:** Implemented using GitHub Actions. The workflow tests the application, audits dependencies, scans for secrets, runs Bandit, builds the Docker image, and scans the image with Trivy.
-
-**Continuous Delivery/Deployment:** Not yet implemented. The current GitHub Actions workflow does not publish the image to a registry or deploy the application.
-
-**Cloud deployment:** Not part of the current local project milestone. Existing AWS/Terraform work is preserved as project history. A real AWS deployment can be considered after the local portfolio version is complete.
+**Current environment limitation:** The local Minikube container is restricted to 2 GiB of memory and 2 CPUs. Memory exhaustion has caused workload restarts. The local environment requires resource optimization before it can be considered stable.
 
 ## 2. Application Features
 
-The current application provides:
+The application currently provides:
 
 - Web-based IT support dashboard.
 - Create new support tickets.
@@ -30,23 +50,24 @@ The current application provides:
 - Filter tickets by status and priority.
 - Update ticket status and priority.
 - Persistent PostgreSQL database integration.
-- Liveness endpoint at `/health` to report whether the FastAPI process is responding.
-- Readiness endpoint at `/ready` to check whether the application can communicate with PostgreSQL.
 - Input validation and controlled error responses.
 - Application logging.
+- Liveness and readiness endpoints.
 - Automated API testing.
 
-### Ticket Statuses
+### Ticket statuses
 
 - Open
 - In Progress
 - Resolved
 
-### Ticket Priorities
+### Ticket priorities
 
 - Low
 - Medium
 - High
+
+**Scope clarification:** The current implementation provides helpdesk ticket management. AI-generated summaries, automatic classification, and RAG-based assistance have not been implemented.
 
 ## 3. Technology Stack
 
@@ -55,193 +76,107 @@ The current application provides:
 | Frontend | HTML, CSS, JavaScript | Implemented |
 | Backend | Python, FastAPI | Implemented |
 | Database | PostgreSQL | Implemented |
-| Database Integration | SQLAlchemy, Psycopg | Implemented |
-| Database Migrations | Alembic | Implemented |
-| Version Control | Git, GitHub | Implemented |
+| Database integration | SQLAlchemy, Psycopg | Implemented |
+| Database migrations | Alembic | Implemented |
+| Version control | Git, GitHub | Implemented |
 | Containers | Docker | Implemented |
-| Container Orchestration | Docker Compose | Implemented |
-| Automated Testing | Pytest, HTTPX | Implemented |
+| Local development | Docker Compose | Implemented |
+| Automated testing | Pytest, HTTPX | Implemented |
 | Continuous Integration | GitHub Actions | Implemented |
-| Dependency Scanning | pip-audit | Implemented |
-| Source Code Scanning | Bandit | Implemented |
-| Secret Scanning | Gitleaks | Implemented |
-| Container Scanning | Trivy | Implemented |
-| Local Container Orchestration | Minikube / Kubernetes | Next phase |
-| Package Management | Helm | Planned |
-| Infrastructure as Code | Terraform | AWS network foundation committed; local practice planned |
-| Configuration Management | Ansible | Planned |
-| GitOps | Argo CD | Planned |
-| Metrics and Dashboards | Prometheus, Grafana | Planned |
-| Cloud | AWS | Later optional extension |
-| Container Registry | Amazon ECR | Later optional extension |
+| Dependency scanning | pip-audit | Implemented |
+| Source-code scanning | Bandit | Implemented |
+| Secret scanning | Gitleaks | Implemented |
+| Container scanning | Trivy | Implemented |
+| Container registry | GitHub Container Registry | Implemented |
+| Container orchestration | Kubernetes / Minikube | Implemented |
+| Package management | Helm | Implemented |
+| Infrastructure as Code | Terraform | Implemented |
+| Terraform remote state | Consul | Implemented |
+| Metrics collection | Prometheus | Installed |
+| Dashboards | Grafana | Installed |
+| Cloud infrastructure | AWS | Future optional extension |
 
-## 4. Application Architecture
+Ansible and Argo CD are not part of the current project scope. Kubernetes deployment is managed manually through the existing Terraform and Helm workflow.
 
-The application currently contains three main components:
+## 4. Architecture
 
-1. **Frontend:** Provides the browser-based user interface.
-2. **Backend:** FastAPI processes requests and implements application logic.
+### Application architecture
+
+The application consists of three main components:
+
+1. **Frontend:** Browser-based interface for managing tickets.
+2. **Backend:** FastAPI handles API requests and application logic.
 3. **Database:** PostgreSQL stores ticket information persistently.
 
-SQLAlchemy manages database communication. Alembic manages database schema changes through version-controlled migration scripts.
-
-### Current Docker Compose Architecture
+### Kubernetes architecture
 
 ```text
-                 User / Browser
-                       |
-                       v
-                127.0.0.1:8000
-                       |
-                       v
-              +------------------+
-              |   FastAPI App    |
-              |    Non-root      |
-              +------------------+
-                       |
-                       | Docker Network
-                       v
-              +------------------+
-              |    PostgreSQL    |
-              |                  |
-              | Persistent Volume|
-              +------------------+
+                   User / Browser
+                         |
+                         v
+                  Helpdesk Service
+                         |
+                         v
+                  FastAPI Deployment
+                         |
+                         v
+                  PostgreSQL Service
+                         |
+                         v
+                  PostgreSQL StatefulSet
+                         |
+                         v
+                    Persistent PVC
 
-             Database Startup Flow
-             ----------------------
 
-              PostgreSQL starts
-                      |
-                      v
-              Health check passes
-                      |
-                      v
-              Alembic migration service
-                      |
-                      v
-              Migration succeeds
-                      |
-                      v
-                FastAPI starts
+                  Monitoring Stack
+
+             Kubernetes / Node Metrics
+                         |
+                         v
+                    Prometheus
+                         |
+                         v
+                      Grafana
+                         |
+                         v
+                   Dashboards
 ```
 
-The Compose migration service runs once during deployment. FastAPI starts only after the migration service completes successfully.
+### Infrastructure management
 
-### Health and Readiness Checks
-
-The application exposes two different checks:
-
-- `GET /health` — confirms that the FastAPI application process is responding.
-- `GET /ready` — executes a lightweight database query and confirms that PostgreSQL is reachable.
-
-The distinction was verified during a controlled PostgreSQL outage:
-
-| Scenario | `/health` | `/ready` |
-|---|---|---|
-| PostgreSQL available | HTTP 200 | HTTP 200 |
-| PostgreSQL stopped | HTTP 200 | HTTP 503 |
-| PostgreSQL restarted and healthy | HTTP 200 | HTTP 200 |
-
-This separation will be used when configuring Kubernetes liveness and readiness probes.
-
-## 5. Database Schema and Migrations
-
-The project uses PostgreSQL for persistent ticket storage and Alembic for database schema versioning.
-
-### Why Alembic?
-
-Without database migrations, a newly initialized PostgreSQL database may not contain the tables required by the application.
-
-Alembic provides a controlled way to:
-
-- Create database tables.
-- Modify existing database schemas.
-- Track database schema versions.
-- Apply pending changes during deployment.
-- Roll back supported schema changes.
-
-### Migration History
-
-The current migration history contains two revisions.
-
-| Revision | Description |
-|---|---|
-| `e91d904ff8b7` | Create the tickets table and historical index |
-| `f1b9ab28aaf3` | Remove the redundant tickets ID index |
-
-The initial revision represents the original database schema. The second revision removes the unnecessary secondary index on the primary-key column. The PostgreSQL primary-key index remains in place.
-
-### Automatic Migration During Deployment
-
-The Docker Compose configuration contains three services:
-
-| Service | Responsibility |
-|---|---|
-| `postgres` | Runs PostgreSQL and stores ticket data |
-| `migrate` | Applies pending Alembic migrations |
-| `app` | Runs the FastAPI application |
-
-The migration service executes:
-
-```bash
-alembic upgrade head
+```text
+                GitHub Repository
+                        |
+                        v
+                 GitHub Actions
+                        |
+             Tests and Security Scans
+                        |
+                        v
+                  Docker Image
+                        |
+                        v
+                       GHCR
+                        |
+                        v
+                 Terraform / Helm
+                        |
+                        v
+                Local Kubernetes
+                  (Minikube)
 ```
 
-The FastAPI service depends on the migration service completing successfully. This ensures that the application does not start against an outdated or uninitialized database schema.
+Terraform uses Consul as a remote state backend. The existing Helm release is managed through Terraform.
 
-### Fresh Database Initialization
-
-A fresh, isolated PostgreSQL database was tested on November 12, 2026:
-
-1. Confirmed that the temporary database contained no tables.
-2. Ran `alembic upgrade head` using the application image.
-3. Verified both migration revisions ran in order.
-4. Confirmed `alembic current` reported `f1b9ab28aaf3 (head)`.
-5. Inspected the resulting `tickets` table and primary-key index.
-6. Started a separate FastAPI container against the migrated database.
-7. Verified `/health` and `/tickets` returned HTTP 200.
-8. Removed only the temporary test resources.
-
-The original PostgreSQL volume was not used by this test.
-
-### Existing Database Upgrade
-
-For an existing database created before Alembic was introduced, the initial migration must be baselined before normal deployment.
-
-First, back up the database and verify that the existing schema matches the initial migration.
-
-Build the application image:
-
-```bash
-docker compose build app
-```
-
-Record the existing schema as Revision 1:
-
-```bash
-docker compose run --rm migrate alembic stamp e91d904ff8b7
-```
-
-This records the migration revision without executing the initial table-creation operation.
-
-Then start the application:
-
-```bash
-docker compose up -d --build
-```
-
-The migration service applies any remaining migrations automatically.
-
-**Important:** Do not run the baseline command against a fresh database. Do not blindly baseline an existing database without checking its actual schema and taking a backup.
-
-## 6. Local Development Setup
+## 5. Local Development Setup
 
 ### Prerequisites
 
 - Git
 - Docker Desktop
 - Docker Compose
-- Python 3.13 (for local development and testing)
+- Python 3.13
 - VS Code or another code editor
 
 ### Step 1: Clone the repository
@@ -259,19 +194,15 @@ Create a local environment file:
 cp .env.example .env
 ```
 
-Open `.env` and configure the database values for your local environment. The example file contains placeholder values. Replace the placeholder password with your own local development password.
+Open `.env` and configure the database values for your local environment.
 
 Never commit `.env` or production credentials to GitHub.
 
 ### Step 3: Create the persistent Docker volume
 
-The Compose configuration uses an external named Docker volume. Create it before starting the application:
-
 ```bash
 docker volume create ai_helpdesk_pgdata
 ```
-
-This volume stores PostgreSQL data independently of the database container.
 
 ### Step 4: Build and start the application
 
@@ -279,7 +210,7 @@ This volume stores PostgreSQL data independently of the database container.
 docker compose up -d --build
 ```
 
-Docker Compose builds the application image and starts the services in the required order:
+The Compose startup sequence is:
 
 1. PostgreSQL starts.
 2. PostgreSQL passes its health check.
@@ -294,39 +225,27 @@ docker compose ps -a
 
 Expected service states:
 
-- PostgreSQL: `Up (healthy)`
-- Migration: `Exited (0)`
-- FastAPI: `Up`
+- PostgreSQL: Up and healthy.
+- Migration: Exited with code 0.
+- FastAPI: Up.
 
-The migration container exits after completing its one-time task. Exit code `0` means the migration completed successfully.
+The migration container exits after completing its one-time task.
 
 ### Step 6: Open the application
 
-**Frontend:**
+Frontend:
 
 http://127.0.0.1:8000/
 
-**Liveness endpoint:**
+Liveness endpoint:
 
 http://127.0.0.1:8000/health
 
-Expected response:
-
-```json
-{"status": "healthy"}
-```
-
-**Readiness endpoint:**
+Readiness endpoint:
 
 http://127.0.0.1:8000/ready
 
-Expected response while PostgreSQL is available:
-
-```json
-{"status": "ready", "database": "connected"}
-```
-
-**Ticket API:**
+Ticket API:
 
 http://127.0.0.1:8000/tickets
 
@@ -344,15 +263,77 @@ docker compose logs postgres
 docker compose down
 ```
 
-This stops and removes the Compose containers and network. The external PostgreSQL volume is retained, so ticket data is preserved.
+This removes the Compose containers and network but retains the external PostgreSQL volume.
 
-Do not remove the volume using:
+Do not remove the persistent volume unless you intentionally want to delete the stored database data.
+
+## 6. Database Schema and Migrations
+
+The project uses PostgreSQL for persistent ticket storage and Alembic for database schema versioning.
+
+### Migration history
+
+| Revision | Description |
+|---|---|
+| `e91d904ff8b7` | Create the tickets table and historical index |
+| `f1b9ab28aaf3` | Remove the redundant tickets ID index |
+
+The initial migration represents the original database schema. The second revision removes the unnecessary secondary index on the primary-key column.
+
+### Automatic migrations
+
+The Compose configuration uses three services:
+
+| Service | Responsibility |
+|---|---|
+| postgres | Runs PostgreSQL |
+| migrate | Applies Alembic migrations |
+| app | Runs FastAPI |
+
+The migration service executes:
 
 ```bash
-docker volume rm ai_helpdesk_pgdata
+alembic upgrade head
 ```
 
-unless you intentionally want to delete the stored database data.
+FastAPI starts only after the migration service completes successfully.
+
+### Existing database upgrade
+
+For an existing database created before Alembic was introduced, the initial revision must be baselined after verifying the existing schema.
+
+```bash
+docker compose build app
+```
+
+Record the existing schema as the initial revision:
+
+```bash
+docker compose run --rm migrate alembic stamp e91d904ff8b7
+```
+
+Then start the application:
+
+```bash
+docker compose up -d --build
+```
+
+Do not run the baseline command against a fresh database or an unverified existing schema. Back up the database first.
+
+### Database readiness
+
+The application exposes:
+
+- `GET /health`: confirms that FastAPI is responding.
+- `GET /ready`: checks whether the application can communicate with PostgreSQL.
+
+| Scenario | `/health` | `/ready` |
+|---|---|---|
+| PostgreSQL available | HTTP 200 | HTTP 200 |
+| PostgreSQL stopped | HTTP 200 | HTTP 503 |
+| PostgreSQL recovered | HTTP 200 | HTTP 200 |
+
+This behavior was verified through a controlled database outage and recovery exercise.
 
 ## 7. Automated Testing
 
@@ -360,13 +341,11 @@ The project uses Pytest and HTTPX for automated API testing.
 
 ### Install development dependencies
 
-Create and activate the Python virtual environment:
-
 ```bash
 python -m venv .venv
 ```
 
-For Windows Git Bash:
+Activate the environment in Windows Git Bash:
 
 ```bash
 source .venv/Scripts/activate
@@ -384,15 +363,15 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-The tests use an isolated in-memory SQLite database so that test execution does not modify the actual PostgreSQL database.
+The automated tests use an isolated in-memory SQLite database, so test execution does not modify the actual PostgreSQL database.
 
-### Current Test Coverage
+### Test coverage
 
-The automated tests cover:
+The 17 automated tests cover:
 
 - Liveness endpoint.
-- Readiness endpoint when the database is available.
-- Readiness endpoint returning HTTP 503 for a simulated database failure.
+- Readiness endpoint.
+- Simulated database failures.
 - Ticket creation.
 - Ticket listing.
 - Ticket filtering.
@@ -401,223 +380,457 @@ The automated tests cover:
 - Missing-ticket responses.
 - Invalid priorities.
 - Invalid status filters.
-- Missing required fields.
-- Invalid titles and whitespace-only inputs.
-- Validation and error responses.
+- Required-field validation.
+- Invalid and whitespace-only titles.
+- Controlled validation and error responses.
 
-**Latest locally verified result:** 17 tests passed.
+**Previously verified result:** 17 tests passed.
 
-The tests were executed using:
+## 8. Database Reliability and Recovery
 
-```bash
-python -m pytest -q
-```
+### Controlled database outage
 
-## 8. Database Reliability Verification
+The following exercise was completed on November 12, 2026:
 
-The following DevOps reliability exercises were completed on November 12, 2026.
+1. Verified `/health` and `/ready` while PostgreSQL was healthy.
+2. Stopped only the PostgreSQL Compose service.
+3. Confirmed that FastAPI continued running.
+4. Confirmed `/health` returned HTTP 200.
+5. Confirmed `/ready` returned HTTP 503.
+6. Restarted PostgreSQL.
+7. Waited for the database health check.
+8. Confirmed `/ready` returned HTTP 200.
+9. Confirmed that all five original tickets remained available.
 
-### Controlled Database Outage and Recovery
+### PostgreSQL backup and restore
 
-- Verified `/health` and `/ready` while PostgreSQL was healthy.
-- Stopped only the PostgreSQL Compose service using `docker compose stop postgres`.
-- Confirmed FastAPI remained running and `/health` returned HTTP 200.
-- Confirmed `/ready` returned HTTP 503 with a controlled database-unavailable response.
-- Restarted PostgreSQL using `docker compose start postgres`.
-- Waited for the PostgreSQL health check to report `healthy`.
-- Confirmed `/ready` returned HTTP 200 after recovery.
-- Confirmed all five original tickets remained available.
+The backup and restore exercise included:
 
-### PostgreSQL Backup and Restore
+- Creating a PostgreSQL custom-format backup.
+- Checking its SHA-256 checksum.
+- Inspecting the backup using `pg_restore --list`.
+- Confirming the tickets table, data, Alembic revision and sequence were included.
+- Restoring into a separate temporary PostgreSQL database.
+- Verifying all five tickets.
+- Verifying the Alembic revision.
+- Removing only the temporary restore resources.
+- Confirming that the original database remained unchanged.
 
-- Created a PostgreSQL custom-format backup outside the project repository.
-- Confirmed the backup file was non-empty and generated a SHA-256 checksum.
-- Inspected the archive with `pg_restore --list`.
-- Confirmed the archive contained the `tickets` table, ticket data, `alembic_version`, and the ticket ID sequence.
-- Started a separate temporary PostgreSQL container with a separate anonymous Docker volume.
-- Restored the backup into the empty temporary database.
-- Verified that the restored database contained five tickets.
-- Verified the restored Alembic revision was `f1b9ab28aaf3`.
-- Removed only the temporary restore container and its anonymous volume.
-- Rechecked the original database and confirmed all five original tickets were still present.
+**Result:** The isolated backup and restore exercise passed.
 
-**Result:** Backup archive inspection and isolated restore verification passed. The original database volume was not overwritten or deleted.
+An additional PostgreSQL SQL backup was created on December 8, 2026, outside the repository.
 
-## 9. Continuous Integration and Security
+## 9. Continuous Integration and Container Security
 
-The project uses GitHub Actions for automated quality checks and Docker image scanning.
+GitHub Actions automates testing, security verification, image building and publishing.
 
-### Current CI Jobs
+Workflow:
 
-| Job | Purpose |
-|---|---|
-| Test | Executes automated application tests |
-| Dependency Audit | Checks dependencies using pip-audit |
-| Secret Scan | Scans repository history using Gitleaks |
-| Bandit Scan | Checks Python code for security issues |
-| Build Image | Builds and scans the Docker image |
+`.github/workflows/tests.yaml`
 
-The Docker image build waits for the preceding quality and security jobs to complete successfully. The image is built and scanned but is not pushed to an external registry.
+### CI jobs
 
-The latest workflow triggered by commit `89567e6` completed successfully, according to the GitHub Actions result verified during this project milestone.
+| Job | Tool | Purpose |
+|---|---|---|
+| Test | Pytest | Runs application tests |
+| Dependency Audit | pip-audit | Checks dependency vulnerabilities |
+| Secret Scan | Gitleaks | Detects accidentally committed secrets |
+| Source Code Scan | Bandit | Checks Python security issues |
+| Build and Scan | Docker, Trivy | Builds and scans the application image |
+| Image Publishing | Docker / GHCR | Publishes the verified image |
 
-### Container Security
+### Container security
 
-The Dockerfile includes:
+The Docker image includes:
 
 - Python slim base image.
 - Non-root application user.
 - Dependency installation during image build.
 - Removal of pip from the final runtime image.
 - Minimal application files copied into the container.
-- A Debian `zlib1g` package update addressing the two fixable HIGH findings identified by the earlier Trivy scan.
+- Debian package updates to address findings from the Trivy scan.
 
-Trivy scans the built image for vulnerabilities. The project documents the findings, fixes, and CI gate policy in `docs/security-scan.md`.
+A local Trivy scan of the rebuilt CI image passed with zero fixable HIGH and CRITICAL OS/Python findings.
 
-A successful CI run does not mean that every reported vulnerability is absent. Review `docs/security-scan.md` for the recorded findings and decisions.
+This does not mean that every possible vulnerability is absent. Refer to the security documentation for the recorded findings and decisions.
 
-### CI/CD Documentation
+### CI and image publishing
 
-See [CI/CD Pipeline Documentation](docs/ci-cd.md).
+The workflow runs the tests and security jobs before building and scanning the image.
 
-[Container Security Scan Documentation](docs/security-scan.md) records Trivy findings and security decisions.
+After successful scanning, pushes to the `main` branch publish the image to GitHub Container Registry.
 
-**Continuous Delivery/Deployment is not yet implemented.** The current workflow does not push the image to a container registry or deploy the application.
+Image repository:
 
-## 10. Project Documentation
+```text
+ghcr.io/gowthamthalluri/ai-helpdesk-copilot
+```
+
+The workflow publishes:
+
+- Commit-specific image tags.
+- A `latest` tag.
+
+The image is published only after the configured CI and security checks complete successfully.
+
+### Deployment approach
+
+CI and image publishing are automated.
+
+Deployment to the local Minikube cluster is intentionally manual and managed through the existing Terraform and Helm workflow. The workflow does not automatically deploy to the local cluster.
+
+Documentation:
+
+- [CI/CD Pipeline](docs/ci-cd.md)
+- [Container Security Scan](docs/security-scan.md)
+
+## 10. Kubernetes Deployment
+
+The application is deployed to a local Kubernetes cluster using Minikube.
+
+### Environment
+
+| Component | Configuration |
+|---|---|
+| Cluster | Minikube |
+| Context | `helpdesk-local` |
+| Kubernetes | v1.37.0 |
+| Local namespace | `helpdesk` |
+| Application deployment | Managed through Helm |
+| Database | PostgreSQL StatefulSet |
+| Storage | PersistentVolumeClaim |
+| Package management | Helm |
+
+### Kubernetes features implemented
+
+- Application Deployment.
+- PostgreSQL StatefulSet.
+- Kubernetes Services.
+- ConfigMaps.
+- Secrets.
+- PersistentVolumeClaims.
+- Liveness probes.
+- Readiness probes.
+- Startup checks.
+- Horizontal Pod Autoscaler configuration.
+
+### Verify the cluster
+
+```bash
+kubectl --context=helpdesk-local get nodes
+```
+
+Check application Pods:
+
+```bash
+kubectl --context=helpdesk-local get pods -n helpdesk
+```
+
+Check services:
+
+```bash
+kubectl --context=helpdesk-local get services -n helpdesk
+```
+
+Check persistent storage:
+
+```bash
+kubectl --context=helpdesk-local get pvc -n helpdesk
+```
+
+## 11. Helm
+
+The application is deployed using an existing Helm chart.
+
+| Setting | Value |
+|---|---|
+| Chart | `ai-helpdesk` |
+| Release | `helpdesk-helm` |
+| Namespace | `helpdesk` |
+| Chart version | `0.1.0` |
+
+### Check release status
+
+```bash
+helm status helpdesk-helm -n helpdesk
+```
+
+### Check release history
+
+```bash
+helm history helpdesk-helm -n helpdesk
+```
+
+### Run Helm tests
+
+```bash
+helm test helpdesk-helm -n helpdesk
+```
+
+The Helm test verifies connectivity to the application service.
+
+The test was previously executed successfully.
+
+## 12. Terraform and Consul
+
+Terraform manages the local infrastructure resources used by the project, including the Kubernetes namespace and existing Helm release.
+
+Consul is configured as the remote Terraform state backend.
+
+### Environment
+
+| Component | Purpose |
+|---|---|
+| Terraform | Infrastructure as Code |
+| Consul | Remote state storage and locking |
+| Minikube | Local Kubernetes cluster |
+| Helm provider | Manages the application release |
+
+The Terraform working directory is:
+
+```text
+terraform-consul-lab/
+```
+
+### Consul connection
+
+Start a port-forward in a separate terminal:
+
+```bash
+kubectl --context=helpdesk-local port-forward \
+  -n consul-lab service/consul 8500:8500
+```
+
+Keep the port-forward terminal open while running Terraform commands.
+
+The Consul backend is configured to use the local Consul endpoint.
+
+Terraform state is maintained remotely rather than committed to the Git repository.
+
+### Important state-management rule
+
+Terraform state may contain sensitive information.
+
+Never commit Terraform state files, state backups, credentials or `.tfvars` files containing secrets to GitHub.
+
+## 13. Monitoring and Observability
+
+Prometheus and Grafana are installed in the `monitoring` namespace.
+
+### Prometheus
+
+Prometheus collects infrastructure and Kubernetes metrics through:
+
+- Kubernetes API server.
+- Kubernetes node metrics.
+- cAdvisor.
+- kube-state-metrics.
+- Node Exporter.
+- CoreDNS.
+- Prometheus self-monitoring.
+
+The configuration includes:
+
+- Seven-day metric retention.
+- Persistent storage (2 GiB).
+- Single server replica.
+- Resource requests and limits.
+- kube-state-metrics.
+- Node Exporter.
+- Disabled Alertmanager and Pushgateway.
+
+Configuration:
+
+```text
+monitoring/prometheus-values.yaml
+```
+
+Prometheus can be accessed locally using:
+
+```bash
+kubectl --context=helpdesk-local port-forward \
+  -n monitoring service/prometheus-server 9090:80
+```
+
+Open:
+
+http://localhost:9090
+
+### Grafana
+
+Grafana provides dashboards and visualization for Prometheus metrics.
+
+Configuration:
+
+```text
+monitoring/grafana-values.yaml
+```
+
+The deployment includes:
+
+- Single replica.
+- Persistent storage (1 GiB).
+- Admin credentials supplied through an existing Kubernetes Secret.
+- Prometheus configured as the default datasource.
+- Startup and readiness probes.
+- CPU and memory resource requests and limits.
+
+The datasource URL is:
+
+```text
+http://prometheus-server.monitoring.svc.cluster.local
+```
+
+Access Grafana using:
+
+```bash
+kubectl --context=helpdesk-local port-forward \
+  -n monitoring service/grafana 3000:80
+```
+
+Open:
+
+http://localhost:3000
+
+The datasource connection was verified successfully.
+
+### Initial Prometheus verification
+
+The Prometheus `up` query returned eight time series, all with a value of `1` during the initial validation.
+
+Example query:
+
+```promql
+up
+```
+
+This verified the discovered infrastructure scrape targets at that time.
+
+### Example node CPU query
+
+```promql
+100 * (1 - avg by (instance) (
+  rate(node_cpu_seconds_total{mode="idle"}[5m])
+))
+```
+
+### Remaining monitoring work
+
+- Build a consolidated Grafana dashboard.
+- Add application-specific metrics for FastAPI.
+- Complete final monitoring verification.
+
+**Important:** The existing monitoring configuration is committed to GitHub. The local monitoring environment has experienced memory-related restarts, so its reliability must be revalidated after resource optimization.
+
+## 14. Resource Limitations and Local Reliability
+
+The development laptop has 8 GB of physical RAM.
+
+The current Minikube Docker container has been configured with:
+
+- 2 GiB memory limit.
+- 2 GiB memory-and-swap limit.
+- 2 CPUs.
+
+During the combined Helpdesk, PostgreSQL, Consul, Prometheus and Grafana workload, Minikube reached its container memory limit and experienced OOM kills.
+
+This caused intermittent Pod restarts and Kubernetes health-probe failures.
+
+The cluster must be stabilized before treating the local monitoring environment as production-like.
+
+Persistent storage is configured for:
+
+- PostgreSQL.
+- Consul.
+- Grafana.
+- Prometheus.
+
+Restarting a Pod does not automatically delete its PVC. Nevertheless, persistent data should be backed up before making infrastructure changes.
+
+## 15. Project Documentation
 
 | Document | Description |
 |---|---|
-| [Project Requirements](docs/requirements.md) | Initial application requirements and scope |
-| [Project Progress](docs/progress.md) | Completed work, current status, and roadmap |
-| [CI/CD Pipeline](docs/ci-cd.md) | GitHub Actions workflow and CI implementation |
+| [Project Requirements](docs/requirements.md) | Initial requirements and application scope |
+| [Project Progress](docs/progress.md) | Implementation progress and milestones |
+| [CI/CD Pipeline](docs/ci-cd.md) | GitHub Actions implementation |
 | [Security Scan](docs/security-scan.md) | Trivy findings and security decisions |
 
-## 11. Project Roadmap
+## 16. Project Roadmap
 
-The main portfolio version is being completed locally. Each milestone must be implemented, tested, documented, and verified before moving to the next. Real AWS deployment remains a later optional extension.
+### Phase 1 — Application, Database and Docker
 
-### Phase 0 — Application, Docker, CI, Security, and Database Reliability
-
-- [x] Create initial project requirements.
-- [x] Implement the application and PostgreSQL integration.
-- [x] Implement automated application tests.
+- [x] Define application requirements.
+- [x] Implement FastAPI application.
+- [x] Implement frontend.
+- [x] Integrate PostgreSQL.
+- [x] Implement SQLAlchemy integration.
+- [x] Implement Alembic migrations.
 - [x] Implement Docker and Docker Compose.
-- [x] Implement Continuous Integration.
-- [x] Implement dependency, secret, source-code, and container security scanning.
-- [x] Document container security findings.
-- [x] Implement version-controlled database migrations using Alembic.
-- [x] Integrate automatic migrations into Docker Compose startup.
-- [x] Safely baseline the existing PostgreSQL database.
-- [x] Preserve all five existing tickets during migration.
-- [x] Verify the original application after migration.
-- [x] Verify the final two-revision migration history against a fresh PostgreSQL database.
-- [x] Verify FastAPI startup and API access against the fresh database.
-- [x] Add the database readiness endpoint and automated success/failure tests.
-- [x] Verify controlled PostgreSQL outage and recovery.
-- [x] Verify PostgreSQL backup archive and isolated restore of all five tickets.
-- [x] Synchronize project documentation and verify GitHub Actions.
+- [x] Implement automated application tests.
+- [x] Verify database backup and restore.
+- [x] Verify database outage and recovery.
 
-### Phase 1 — Kubernetes with Minikube
+### Phase 2 — CI/CD and Security
 
-- [ ] Inspect the existing Minikube cluster and Kubernetes context.
-- [ ] Understand Kubernetes architecture, control plane, and worker nodes.
-- [ ] Understand Pods and Deployments.
-- [ ] Build the application image and make it available to Minikube.
-- [ ] Deploy FastAPI and PostgreSQL using Kubernetes resources.
-- [ ] Create Services and verify in-cluster communication.
-- [ ] Configure namespaces, ConfigMaps, and Secrets.
-- [ ] Configure PersistentVolumes and PersistentVolumeClaims for PostgreSQL.
-- [ ] Configure liveness and readiness probes.
-- [ ] Set resource requests and limits.
-- [ ] Practise scaling and Horizontal Pod Autoscaling where supported.
-- [ ] Verify application access and database persistence.
+- [x] Implement GitHub Actions.
+- [x] Implement dependency scanning.
+- [x] Implement Gitleaks.
+- [x] Implement Bandit.
+- [x] Implement Trivy image scanning.
+- [x] Harden the Docker image.
+- [x] Publish images to GHCR.
+- [x] Verify automated image publishing.
 
-### Phase 2 — Helm
+### Phase 3 — Kubernetes and Infrastructure as Code
 
-- [ ] Understand Helm charts and their structure.
-- [ ] Learn templates, values, and chart metadata.
-- [ ] Create a Helm chart for the application.
-- [ ] Configure environment-specific values.
-- [ ] Practise Helm install, upgrade, rollback, and uninstall.
+- [x] Deploy application to Minikube.
+- [x] Deploy PostgreSQL using StatefulSet.
+- [x] Configure Kubernetes Services.
+- [x] Configure ConfigMaps and Secrets.
+- [x] Configure persistent volumes.
+- [x] Configure health probes.
+- [x] Configure HPA.
+- [x] Create Helm chart.
+- [x] Deploy and test Helm release.
+- [x] Configure Terraform.
+- [x] Configure Consul remote backend.
+- [x] Manage Helm release using Terraform.
 
-### Phase 3 — Terraform and Infrastructure as Code Practice
+### Phase 4 — Monitoring and Observability
 
-- [ ] Understand Infrastructure as Code and Terraform.
-- [ ] Learn providers, resources, data sources, variables, and outputs.
-- [ ] Understand Terraform state and state management.
-- [ ] Practise `terraform init`, `fmt`, `validate`, and `plan`.
-- [ ] Practise safe apply and cleanup in a local or sandbox environment.
-- [ ] Create a separate configuration and state for local practice.
-- [ ] Keep the historical AWS Terraform configuration and state separate.
+- [x] Install Prometheus.
+- [x] Configure Kubernetes metric collection.
+- [x] Install Grafana.
+- [x] Configure Prometheus datasource.
+- [x] Verify Prometheus scrape targets.
+- [ ] Build Grafana dashboard.
+- [ ] Implement FastAPI application metrics.
+- [ ] Complete reliability verification.
 
-### Phase 4 — Ansible and Configuration Management
+### Phase 5 — Final Project Completion
 
-- [ ] Understand configuration management.
-- [ ] Learn Ansible inventory and configuration.
-- [ ] Learn playbooks, tasks, and modules.
-- [ ] Understand variables, handlers, and templates.
-- [ ] Learn Ansible roles.
-- [ ] Practise configuration management in a local Linux environment.
+- [ ] Finalize troubleshooting documentation.
+- [ ] Verify GitHub Actions and GHCR publishing.
+- [ ] Verify PostgreSQL and Terraform backups.
+- [ ] Complete README and architecture documentation.
+- [ ] Capture final project screenshots.
+- [ ] Prepare project demonstration and interview explanations.
 
-### Phase 5 — GitOps with Argo CD
+### Future optional extension
 
-- [ ] Understand GitOps principles.
-- [ ] Install Argo CD in the local Kubernetes cluster.
-- [ ] Connect the application repository or deployment-manifest path.
-- [ ] Configure an Argo CD application.
-- [ ] Practise sync, drift detection, and self-healing.
-- [ ] Practise deployment rollback and recovery.
+A real AWS deployment can be considered separately. It is not part of the current local project completion scope.
 
-### Phase 6 — Monitoring, Logging, and Observability
+## 17. Repository
 
-- [ ] Understand monitoring and observability fundamentals.
-- [ ] Install Prometheus in the local cluster.
-- [ ] Install Grafana and configure dashboards.
-- [ ] Monitor application and Kubernetes metrics.
-- [ ] Centralize application and container logs.
-- [ ] Configure useful alerts.
-- [ ] Practise troubleshooting using logs and metrics.
+GitHub:
 
-### Phase 7 — Reliability and Final Demonstration
+https://github.com/GowthamThalluri/ai-helpdesk-copilot
 
-- [ ] Introduce controlled application and infrastructure failures.
-- [ ] Test container restart and recovery.
-- [ ] Verify persistent data after failures.
-- [ ] Practise backup and restore.
-- [ ] Document troubleshooting and recovery procedures.
-- [ ] Prepare architecture diagrams and deployment documentation.
-- [ ] Rehearse a complete project demonstration.
+Container Registry:
 
-### Phase 8 — Optional AWS Extension After Local Portfolio V1
+https://github.com/GowthamThalluri/ai-helpdesk-copilot/pkgs/container/ai-helpdesk-copilot
 
-- [ ] Review AWS account access, eligibility, and cost controls before any deployment.
-- [ ] Revisit AWS IAM and least-privilege access.
-- [ ] Review VPC, subnets, route tables, Internet Gateways, and security groups.
-- [ ] Review EC2, ECR, RDS, ECS/EKS, and CloudWatch options.
-- [ ] Reconcile the historical AWS Terraform configuration before any reuse.
-- [ ] Estimate costs and plan cleanup before creating billable resources.
-- [ ] Deploy to real AWS only when a suitable account and budget are available.
+---
 
-### Phase 9 — AI Capabilities and Architecture Evolution
-
-- [ ] Evaluate AI-assisted ticket summarization.
-- [ ] Explore ticket classification.
-- [ ] Add knowledge-base assistance.
-- [ ] Evaluate AI-generated troubleshooting suggestions.
-- [ ] Measure the usefulness and reliability of AI features.
-- [ ] Evaluate microservices only when justified by application requirements.
-
-## Learning Approach
-
-This project follows a hands-on approach:
-
-1. Understand the requirement.
-2. Understand the underlying concept.
-3. Implement the solution.
-4. Test the result.
-5. Troubleshoot failures.
-6. Document the outcome.
-7. Verify completion before proceeding.
-
-Features and milestones will be marked complete only after they have been implemented and verified.
+**Project objective:** Demonstrate practical DevOps engineering skills through application containerization, CI automation, security scanning, Kubernetes orchestration, Helm-based deployment, Terraform infrastructure management, persistent storage, monitoring and production-style troubleshooting.
